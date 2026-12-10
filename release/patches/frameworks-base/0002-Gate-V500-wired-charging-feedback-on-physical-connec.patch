@@ -1,0 +1,62 @@
+From 9ee98bce15a114861fdd9b7946871d4ddc0f9d27 Mon Sep 17 00:00:00 2001
+From: V500 product build <v500-build@localhost>
+Date: Mon, 7 Dec 2026 00:00:00 +0000
+Subject: [PATCH 2/2] Gate V500 wired charging feedback on physical connection
+
+---
+ .../server/power/PowerManagerService.java     | 27 +++++++++++++------
+ 1 file changed, 19 insertions(+), 8 deletions(-)
+
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index 2f8d9b795630837384e1c6ded442b77da10187b1..dced5c96a2709acc238098bfea0e07f6e2e4857d 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -472,6 +472,9 @@ public final class PowerManagerService extends SystemService
+     // The current plug type, such as BatteryManager.BATTERY_PLUGGED_WIRELESS.
+     private int mPlugType;
+ 
++    // Last confirmed plug type for charging sounds and vibration.
++    private int mChargingFeedbackPlugType;
++
+     // The current battery level percentage.
+     private int mBatteryLevel;
+ 
+@@ -2689,6 +2692,12 @@ public final class PowerManagerService extends SystemService
+             final int oldPlugType = mPlugType;
+             mIsPowered = mBatteryManagerInternal.isPowered(BatteryManager.BATTERY_PLUGGED_ANY);
+             mPlugType = mBatteryManagerInternal.getPlugType();
++            final int oldChargingFeedbackPlugType = mChargingFeedbackPlugType;
++            // An unknown battery status can report powered without a plug type.
++            // Wait for a consistent reading before recording a charging feedback edge.
++            if (mIsPowered == (mPlugType != 0)) {
++                mChargingFeedbackPlugType = mPlugType;
++            }
+             final int oldBatteryLevel = mBatteryLevel;
+             mBatteryLevel = mBatteryManagerInternal.getBatteryLevel();
+             mBatteryLevelLow = mBatteryManagerInternal.getBatteryLevelLow();
+@@ -2737,15 +2746,17 @@ public final class PowerManagerService extends SystemService
+                 // only play charging sounds if boot is completed so charging sounds don't play
+                 // with potential notification sounds
+                 if (mBootCompleted) {
+-                    if (mIsPowered && !BatteryManager.isPlugWired(oldPlugType)
+-                            && BatteryManager.isPlugWired(mPlugType)) {
++                    if (!BatteryManager.isPlugWired(oldChargingFeedbackPlugType)
++                            && BatteryManager.isPlugWired(mChargingFeedbackPlugType)) {
+                         mNotifier.onWiredChargingStarted(mUserId);
+-                    } else if (wasPowered && !mIsPowered) {
+-                        if (oldPlugType == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
+-                            mNotifier.onWirelessChargingInterrupted(mUserId);
+-                        } else {
+-                            mNotifier.onWiredChargingDisconnected(mUserId);
+-                        }
++                    } else if (oldChargingFeedbackPlugType != 0
++                            && oldChargingFeedbackPlugType
++                                    != BatteryManager.BATTERY_PLUGGED_WIRELESS
++                            && mChargingFeedbackPlugType == 0) {
++                        mNotifier.onWiredChargingDisconnected(mUserId);
++                    } else if (wasPowered && !mIsPowered
++                            && oldPlugType == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
++                        mNotifier.onWirelessChargingInterrupted(mUserId);
+                     } else if (dockedOnWirelessCharger) {
+                         mNotifier.onWirelessChargingStarted(mBatteryLevel, mUserId);
+                     }

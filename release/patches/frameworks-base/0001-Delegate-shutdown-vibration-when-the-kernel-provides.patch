@@ -1,0 +1,23 @@
+From 9518e5d67330c84e50a564859426a57477c95d3a Mon Sep 17 00:00:00 2001
+From: V500 test build <v500-test@localhost>
+Date: Mon, 30 Nov 2026 19:46:12 +0100
+Subject: [PATCH 1/2] Delegate shutdown vibration when the kernel provides it
+
+---
+ .../core/java/com/android/server/power/ShutdownThread.java     | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/services/core/java/com/android/server/power/ShutdownThread.java b/services/core/java/com/android/server/power/ShutdownThread.java
+index 4d88510bdde886f9be0fa36b726eb73e96716a13..63021199408976c7ee1ced4c490b8bc6671b5c26 100644
+--- a/services/core/java/com/android/server/power/ShutdownThread.java
++++ b/services/core/java/com/android/server/power/ShutdownThread.java
+@@ -739,7 +739,8 @@ public final class ShutdownThread extends Thread {
+             PowerManagerService.lowLevelReboot(reason);
+             Log.e(TAG, "Reboot failed, will attempt shutdown instead");
+             reason = null;
+-        } else if (context != null) {
++        } else if (context != null && !SystemProperties.getBoolean(
++                "ro.config.shutdown_vibration_in_kernel", false)) {
+             // vibrate before shutting down
+             try {
+                 sInstance.playShutdownVibration(context);

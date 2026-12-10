@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
+  <!-- After syncing release/pinned.xml, run bash .repo/manifests/release/build-v500.sh
+       from the Android root to apply the pinned platform patches and build the physical product. -->
   <remote name="v500-github" fetch="https://github.com/Mitsch79" />
   <remote name="v500-ack" fetch="https://android.googlesource.com" />
   <project remote="v500-ack" name="kernel/common" path="kernel/google/android14-6.1" revision="b07b626eb82251b596ef1812adf7c33ad6e4f16e" upstream="refs/heads/android14-6.1" clone-depth="1" />
-  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="e279e06e2accc7e1a42430cb48473b5ab56ebbbc" upstream="refs/heads/lineage-21.0" />
-  <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="0ae8ddfc3c4afad953037dfc43df15aa53fe22b1" upstream="refs/heads/lineage-21.0" />
-  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="0fed4dea1134f399f458e4d92cc47cf6f88bbfc7" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="a7fed2337696c1c0df156d4ea11239ea22200717" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="8ffc5f0a8174c0a893ee65e1e3e7c46c487d1181" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="0dcadc2accb0a339def0ac4ea9d07b425dab51c4" upstream="refs/heads/lineage-21.0" />
+  <remove-project name="LineageOS/android_system_core" />
+  <project remote="v500-github" name="android_system_core" path="system/core" revision="4ae1bf22c85e37f8c8636f04d1cfa17ed267c0cb" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
+  <remove-project name="LineageOS/android_bootable_recovery" />
+  <project remote="v500-github" name="android_bootable_recovery" path="bootable/recovery" revision="a3256b6afc7492d1f4d75e2169bb535fe5fa8a49" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
   <remove-project name="LineageOS/android_packages_apps_SetupWizard" />
   <project remote="v500-github" name="android_packages_apps_SetupWizard" path="packages/apps/SetupWizard" revision="67a4bc448505fc02b13336cf10d1c48b06c01109" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" />
   <remove-project name="LineageOS/android_external_setupcompat" />
   <project remote="v500-github" name="android_external_setupcompat" path="external/setupcompat" revision="e59c6393a838de45ff1400c07d67bad372287b1b" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk,sysui-studio" />
   <remove-project name="LineageOS/android_packages_apps_Settings" />
   <project remote="v500-github" name="android_packages_apps_Settings" path="packages/apps/Settings" revision="0d8e71712ece5d38f7733dbd327e3c928fb0b6d3" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk-fs" />
+  <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="631771503aae14fe05f40bc0e4b850548bc39aa5" />
+  <extend-project name="LineageOS/android_hardware_interfaces" path="hardware/interfaces" revision="3ba9400807f759bb405b2292766bb3aff0c8d27c" />
+  <extend-project name="platform/external/v4l2_codec2" path="external/v4l2_codec2" revision="56e8276bb0d187a7765566388a66d7116d92bfd1" />
 </manifest>
