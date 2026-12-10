@@ -4,10 +4,8 @@
 # The input layout and hashes are in kernel/lge/v500-port/product/peripheral-firmware.sha256.
 set -eo pipefail
 top=$(pwd -P)
-release=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 port="$top/kernel/lge/v500-port/product"
 test -f build/envsetup.sh
-python3 "$release/prepare-platform.py" "$top"
 
 args=(--android-top "$top")
 if [[ -n ${V500_PERIPHERAL_FIRMWARE_DIR:-} ]]; then

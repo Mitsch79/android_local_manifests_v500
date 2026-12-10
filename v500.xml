@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <!-- After syncing release/pinned.xml, run bash .repo/manifests/release/build-v500.sh
-       from the Android root to apply the pinned platform patches and build the physical product. -->
+       from the Android root to build the physical product. -->
   <remote name="v500-github" fetch="https://github.com/Mitsch79" />
   <remote name="v500-ack" fetch="https://android.googlesource.com" />
   <project remote="v500-ack" name="kernel/common" path="kernel/google/android14-6.1" revision="b07b626eb82251b596ef1812adf7c33ad6e4f16e" upstream="refs/heads/android14-6.1" clone-depth="1" />
@@ -18,7 +18,10 @@
   <project remote="v500-github" name="android_external_setupcompat" path="external/setupcompat" revision="e59c6393a838de45ff1400c07d67bad372287b1b" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk,sysui-studio" />
   <remove-project name="LineageOS/android_packages_apps_Settings" />
   <project remote="v500-github" name="android_packages_apps_Settings" path="packages/apps/Settings" revision="0d8e71712ece5d38f7733dbd327e3c928fb0b6d3" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk-fs" />
-  <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="631771503aae14fe05f40bc0e4b850548bc39aa5" />
-  <extend-project name="LineageOS/android_hardware_interfaces" path="hardware/interfaces" revision="3ba9400807f759bb405b2292766bb3aff0c8d27c" />
-  <extend-project name="platform/external/v4l2_codec2" path="external/v4l2_codec2" revision="56e8276bb0d187a7765566388a66d7116d92bfd1" />
+  <remove-project name="LineageOS/android_frameworks_base" />
+  <project remote="v500-github" name="android_frameworks_base" path="frameworks/base" revision="9ee98bce15a114861fdd9b7946871d4ddc0f9d27" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk-cw-fs,pdk-fs,sysui-studio" />
+  <remove-project name="LineageOS/android_hardware_interfaces" />
+  <project remote="v500-github" name="android_hardware_interfaces" path="hardware/interfaces" revision="891cb5ada477cca6335efa2b93798e9167dad7e2" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk,sysui-studio" />
+  <remove-project name="platform/external/v4l2_codec2" />
+  <project remote="v500-github" name="android_external_v4l2_codec2" path="external/v4l2_codec2" revision="d5af7d69a4deda0bdb20acee0a0558cdd07c1adb" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
 </manifest>
