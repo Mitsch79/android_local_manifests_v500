@@ -5,7 +5,7 @@
   <remote name="v500-github" fetch="https://github.com/Mitsch79" />
   <remote name="v500-ack" fetch="https://android.googlesource.com" />
   <project remote="v500-ack" name="kernel/common" path="kernel/google/android14-6.1" revision="b07b626eb82251b596ef1812adf7c33ad6e4f16e" upstream="refs/heads/android14-6.1" clone-depth="1" />
-  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="a7fed2337696c1c0df156d4ea11239ea22200717" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="d58f0bcf4a35c610f78753935e2bff3a53a41756" upstream="refs/heads/lineage-21.0" />
   <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="8ffc5f0a8174c0a893ee65e1e3e7c46c487d1181" upstream="refs/heads/lineage-21.0" />
   <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="0dcadc2accb0a339def0ac4ea9d07b425dab51c4" upstream="refs/heads/lineage-21.0" />
   <remove-project name="LineageOS/android_system_core" />
