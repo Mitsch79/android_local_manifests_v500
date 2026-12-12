@@ -12,7 +12,7 @@
        und die Make-Abhängigkeiten zusammen einchecken und hier die neue
        Revision eintragen. Lokale Änderungen gelangen durch repo sync allein
        nicht in einen anderen Build-Checkout. -->
-  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="97dcd7cbc6912c5b11525040343155e4a2fbfc7e" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="591187d19ecc1dc024d1c167abbd10aab1da8008" upstream="refs/heads/lineage-21.0" />
   <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="8ffc5f0a8174c0a893ee65e1e3e7c46c487d1181" upstream="refs/heads/lineage-21.0" />
   <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="0dcadc2accb0a339def0ac4ea9d07b425dab51c4" upstream="refs/heads/lineage-21.0" />
   <remove-project name="LineageOS/android_system_core" />
