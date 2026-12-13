@@ -12,9 +12,9 @@
        und die Make-Abhängigkeiten zusammen einchecken und hier die neue
        Revision eintragen. Lokale Änderungen gelangen durch repo sync allein
        nicht in einen anderen Build-Checkout. -->
-  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="591187d19ecc1dc024d1c167abbd10aab1da8008" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="14316d64c268a91ddbf6d7d908d68ed53584b0fc" upstream="refs/heads/lineage-21.0" />
   <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="8ffc5f0a8174c0a893ee65e1e3e7c46c487d1181" upstream="refs/heads/lineage-21.0" />
-  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="0dcadc2accb0a339def0ac4ea9d07b425dab51c4" upstream="refs/heads/lineage-21.0" />
+  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="c715462f7ca5a65c0df26b3586a25bebf24f9572" upstream="refs/heads/lineage-21.0" />
   <remove-project name="LineageOS/android_system_core" />
   <project remote="v500-github" name="android_system_core" path="system/core" revision="4ae1bf22c85e37f8c8636f04d1cfa17ed267c0cb" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
   <remove-project name="LineageOS/android_bootable_recovery" />

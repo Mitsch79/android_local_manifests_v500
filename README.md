@@ -6,6 +6,17 @@ The [V500 kernel comparison](Kernelvergleich.md) documents hardware support in L
 
 The [LineageOS 21 milestone plan](Meilensteine.md) defines the device acceptance criteria for M7–M12.
 
+## Physical V500 product
+
+The `release/pinned.xml` manifest includes `v500.xml`. For the eMMC product
+use `bash .repo/manifests/release/build-v500.sh -j12 bootimage systemimage`.
+The device tree builds the early logo from the supplied image. The kernel
+port selects LG Prima and includes the WCN3660 configuration at build time.
+Provide the V30b files listed in `kernel/lge/v500-port/product/peripheral-firmware.sha256`
+under `V500_PERIPHERAL_FIRMWARE_DIR`, including all three files in `wlan/prima`.
+Existing prepared kernels are verified against the complete tree ID. Keep
+an older prepared kernel separately when changing to a new kernel revision.
+
 ## Existing LineageOS 21 checkout
 
 Install the device manifest and the temporary launcher override under `.repo/local_manifests/`.
