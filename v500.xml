@@ -1,34 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- After syncing release/pinned.xml, run bash .repo/manifests/release/build-v500.sh
-       from the Android root to build the physical product. -->
-  <remote name="v500-github" fetch="https://github.com/Mitsch79" />
-  <remote name="v500-ack" fetch="https://android.googlesource.com" />
-  <project remote="v500-ack" name="kernel/common" path="kernel/google/android14-6.1" revision="b07b626eb82251b596ef1812adf7c33ad6e4f16e" upstream="refs/heads/android14-6.1" clone-depth="1" />
-  <!-- release/pinned.xml bindet dieses Manifest ein. Die folgende Revision
-       liefert BoardConfig.mk, mkbootimg.mk und tools/postprocess-boot.py
-       gemeinsam. Ein zusätzliches Python-Skript gehört in denselben Gerätebaum
-       unter tools/. Für einen reproduzierbaren Neubau das Skript, den Aufruf
-       und die Make-Abhängigkeiten zusammen einchecken und hier die neue
-       Revision eintragen. Lokale Änderungen gelangen durch repo sync allein
-       nicht in einen anderen Build-Checkout. -->
-  <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="14316d64c268a91ddbf6d7d908d68ed53584b0fc" upstream="refs/heads/lineage-21.0" />
-  <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="8ffc5f0a8174c0a893ee65e1e3e7c46c487d1181" upstream="refs/heads/lineage-21.0" />
-  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="c715462f7ca5a65c0df26b3586a25bebf24f9572" upstream="refs/heads/lineage-21.0" />
-  <remove-project name="LineageOS/android_system_core" />
-  <project remote="v500-github" name="android_system_core" path="system/core" revision="4ae1bf22c85e37f8c8636f04d1cfa17ed267c0cb" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
-  <remove-project name="LineageOS/android_bootable_recovery" />
-  <project remote="v500-github" name="android_bootable_recovery" path="bootable/recovery" revision="a3256b6afc7492d1f4d75e2169bb535fe5fa8a49" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
-  <remove-project name="LineageOS/android_packages_apps_SetupWizard" />
-  <project remote="v500-github" name="android_packages_apps_SetupWizard" path="packages/apps/SetupWizard" revision="67a4bc448505fc02b13336cf10d1c48b06c01109" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" />
-  <remove-project name="LineageOS/android_external_setupcompat" />
-  <project remote="v500-github" name="android_external_setupcompat" path="external/setupcompat" revision="e59c6393a838de45ff1400c07d67bad372287b1b" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk,sysui-studio" />
-  <remove-project name="LineageOS/android_packages_apps_Settings" />
-  <project remote="v500-github" name="android_packages_apps_Settings" path="packages/apps/Settings" revision="0d8e71712ece5d38f7733dbd327e3c928fb0b6d3" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk-fs" />
-  <remove-project name="LineageOS/android_frameworks_base" />
-  <project remote="v500-github" name="android_frameworks_base" path="frameworks/base" revision="9ee98bce15a114861fdd9b7946871d4ddc0f9d27" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk-cw-fs,pdk-fs,sysui-studio" />
-  <remove-project name="LineageOS/android_hardware_interfaces" />
-  <project remote="v500-github" name="android_hardware_interfaces" path="hardware/interfaces" revision="891cb5ada477cca6335efa2b93798e9167dad7e2" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk,sysui-studio" />
-  <remove-project name="platform/external/v4l2_codec2" />
-  <project remote="v500-github" name="android_external_v4l2_codec2" path="external/v4l2_codec2" revision="d5af7d69a4deda0bdb20acee0a0558cdd07c1adb" upstream="refs/heads/lineage-21.0" dest-branch="refs/heads/lineage-21.0" groups="pdk" />
+  <include name="platform/android14-6.1.xml" />
+  <include name="roomservice.xml" />
 </manifest>

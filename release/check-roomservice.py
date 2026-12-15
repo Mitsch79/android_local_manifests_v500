@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Check V500 forks before the build. Platform and ACK keep upstream revisions."""
+from pathlib import Path
+import argparse
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+BRANCH = "lineage-21.0"
+REMOTE = "v500-github"
+URL = "https://github.com/Mitsch79"
+
+
+def check(document, resolved=False):
+    remotes = {e.get("name"): e.get("fetch", "").rstrip("/")
+               for e in document.findall("remote")}
+    if remotes.get(REMOTE) != URL:
+        raise ValueError("Missing or unexpected V500 source remote")
+    if not resolved and any(e.tag not in ("remote", "project", "remove-project")
+                            for e in document):
+        raise ValueError("Roomservice must declare its projects directly")
+    names = set()
+    projects = {}
+    for p in document.iter("project"):
+        remote, name = p.get("remote"), p.get("name", "")
+        if resolved and remote != REMOTE and remotes.get(remote) != URL:
+            if not name.startswith("Mitsch79/"):
+                continue
+        path = p.get("path", name)
+        key = name.removesuffix(".git").casefold()
+        if not name or not path or key in names or path in projects:
+            raise ValueError(f"Duplicate or empty V500 project {name!r} at {path!r}")
+        if remote != REMOTE or p.get("revision") not in (BRANCH, "refs/heads/" + BRANCH):
+            raise ValueError(f"{name} must use {REMOTE} on {BRANCH}")
+        for attr in ("upstream", "dest-branch"):
+            if p.get(attr, BRANCH) not in (BRANCH, "refs/heads/" + BRANCH):
+                raise ValueError(f"{name} has a different {attr}")
+        projects[path] = name
+        names.add(key)
+    if not projects:
+        raise ValueError("No V500 projects")
+    return projects
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--android-top", type=Path)
+    args = parser.parse_args()
+    expected = check(ET.parse(ROOT / "roomservice.xml").getroot())
+    if args.android_top:
+        top = args.android_top.resolve()
+        raw = subprocess.check_output([sys.executable, ".repo/repo/repo", "manifest"], cwd=top)
+        if check(ET.fromstring(raw), resolved=True) != expected:
+            raise ValueError("Effective V500 project list differs from roomservice.xml")
+        for path, name in expected.items():
+            repo = top / path
+            # repo sync usually leaves a detached HEAD at the exact branch tip.
+            branch = subprocess.check_output(
+                ["git", "-C", repo, "branch", "--show-current"], text=True).strip()
+            if branch and branch != BRANCH:
+                raise ValueError(f"{name} is checked out on {branch}")
+            if not branch:
+                tip = f"refs/remotes/{REMOTE}/{BRANCH}"
+                head = subprocess.check_output(
+                    ["git", "-C", repo, "rev-parse", "HEAD", tip], text=True).split()
+                if len(head) != 2 or head[0] != head[1]:
+                    raise ValueError(f"{name} is detached from {tip}")
+    print(f"V500 roomservice verified: {len(expected)} unique projects on {BRANCH}")
+
+
+if __name__ == "__main__":
+    main()

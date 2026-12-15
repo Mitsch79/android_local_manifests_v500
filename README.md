@@ -1,6 +1,6 @@
 # LineageOS 21 sources for LG G Pad 8.3 Wi-Fi
 
-The local manifest pins the V500 device configuration, vendor sources, 6.1 board port and upstream Android Common Kernel. It also selects the V500 forks of SetupWizard, SetupCompat and Settings at their normal Android source paths. The bring-up build uses a test ramdisk and separate ext4 images.
+[Roomservice](roomservice.xml) selects the integrated `lineage-21.0` branch once per V500 repository, including Trebuchet. Merge feature branches into that branch before using them in a build. The Android platform and the upstream Android Common Kernel retain their original revision pins.
 
 The [V500 kernel comparison](Kernelvergleich.md) documents hardware support in LG firmware, LineageOS 14.1 and the 6.1 port, including which features depend on the build profile.
 
@@ -8,7 +8,7 @@ The [LineageOS 21 milestone plan](Meilensteine.md) defines the device acceptance
 
 ## Physical V500 product
 
-The `release/pinned.xml` manifest includes `v500.xml`. For the eMMC product
+The `release/pinned.xml` entry point includes the pinned platform, the ACK and the V500 branches. For the eMMC product
 use `bash .repo/manifests/release/build-v500.sh -j12 bootimage systemimage`.
 The device tree builds the early logo from the supplied image. The kernel
 port selects LG Prima and includes the WCN3660 configuration at build time.
@@ -19,13 +19,14 @@ an older prepared kernel separately when changing to a new kernel revision.
 
 ## Existing LineageOS 21 checkout
 
-Install the device manifest and the temporary launcher override under `.repo/local_manifests/`.
+For an existing LineageOS 21 checkout, replace the old local overrides `v500.xml` and `v500-trebuchet.xml` with these two files. Keep only one copy of each override.
 
 ```sh
 mkdir -p .repo/local_manifests
-curl -fL https://raw.githubusercontent.com/Mitsch79/android_local_manifests_v500/lineage-21.0/v500.xml -o .repo/local_manifests/v500.xml
-curl -fL https://raw.githubusercontent.com/Mitsch79/android_local_manifests_v500/lineage-21.0/v500-trebuchet.xml -o .repo/local_manifests/v500-trebuchet.xml
-repo sync device/lge/v500 vendor/lge/v500 kernel/lge/v500-port kernel/google/android14-6.1 packages/apps/Trebuchet packages/apps/SetupWizard external/setupcompat packages/apps/Settings
+base=https://raw.githubusercontent.com/Mitsch79/android_local_manifests_v500/lineage-21.0
+curl -fL "$base/roomservice.xml" -o .repo/local_manifests/roomservice.xml
+curl -fL "$base/platform/android14-6.1.xml" -o .repo/local_manifests/android14-6.1.xml
+repo sync -c
 ```
 
 Use a clean checkout or back up existing local sources in those paths before syncing.
@@ -35,6 +36,8 @@ Use a clean checkout or back up existing local sources in those paths before syn
 The wizard loads languages and time zones asynchronously, preserves navigation history and remembers selections when users revisit a page. SetupCompat carries the wizard brightness into the delegated lock screen and provides visible button feedback. The Settings fork lets users open developer options on builds without a Bluetooth adapter.
 
 ## Fresh checkout with pinned platform revisions
+
+The build checks both the declared and resolved V500 projects via `release/check-roomservice.py`. Use `repo manifest -r -o source-manifest.xml` to archive exact inputs after a build. A fresh sync follows the published branch heads, so local commits must be published before another machine can retrieve them.
 
 The V500 setup wizard can reuse OpenGL programs compiled on a training tablet with the same HWUI and Mesa build. To include them in the system image, follow the [device shader training instructions](https://github.com/Mitsch79/android_device_lge_v500/tree/lineage-21.0#precompile-the-setup-wizards-graphics-programs).
 
@@ -63,6 +66,6 @@ On the selected tablet, `adb shell dumpsys SurfaceFlinger --comp-displays` repor
 
 ## Temporary Trebuchet backport
 
-`v500-trebuchet.xml` replaces only `packages/apps/Trebuchet`. The fork is based on LineageOS 21 at `08002b5483685be3457908456afb42277eed4e08` and backports the [upstream unlock callback fix](https://github.com/LineageOS/android_packages_apps_Trebuchet/commit/a9355d4dba3f0bf93cb1a28eb738c6c05dc43ca9). A destroyed Quickstep service could otherwise register the recents input consumer a second time when its user unlocks.
+The Trebuchet entry in `roomservice.xml` replaces `packages/apps/Trebuchet`. The fork is based on LineageOS 21 at `08002b5483685be3457908456afb42277eed4e08` and backports the [upstream unlock callback fix](https://github.com/LineageOS/android_packages_apps_Trebuchet/commit/a9355d4dba3f0bf93cb1a28eb738c6c05dc43ca9). A destroyed Quickstep service could otherwise register the recents input consumer a second time when its user unlocks.
 
-When the selected LineageOS 21 revision contains an equivalent fix, update the platform pin, remove the include from `release/pinned.xml` and remove `v500-trebuchet.xml` from existing local manifest installations. Sync the launcher and verify first-time setup and HOME on reboot.
+When the platform includes the same fix, retire the Trebuchet override and verify first-time setup and HOME on reboot.

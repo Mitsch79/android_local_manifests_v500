@@ -6,6 +6,7 @@ set -eo pipefail
 top=$(pwd -P)
 port="$top/kernel/lge/v500-port/product"
 test -f build/envsetup.sh
+python3 "$(dirname "$0")/check-roomservice.py" --android-top "$top"
 
 args=(--android-top "$top")
 if [[ -n ${V500_PERIPHERAL_FIRMWARE_DIR:-} ]]; then
