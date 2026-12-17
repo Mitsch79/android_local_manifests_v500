@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- All V500 forks follow the integrated LineageOS 21 branch. Merge topic
-       branches there first. The build archives exact Git revisions separately. -->
+  <!-- Use once as .repo/local_manifests/roomservice.xml with LineageOS 21. -->
   <remote name="v500-github" fetch="https://github.com/Mitsch79" />
   <project remote="v500-github" name="android_device_lge_v500" path="device/lge/v500" revision="lineage-21.0" dest-branch="lineage-21.0" />
   <project remote="v500-github" name="android_vendor_lge_v500" path="vendor/lge/v500" revision="lineage-21.0" dest-branch="lineage-21.0" />
-  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500-port" revision="lineage-21.0" dest-branch="lineage-21.0" />
+  <project remote="v500-github" name="android_kernel_lge_v500" path="kernel/lge/v500" revision="lineage-21.0" dest-branch="lineage-21.0" />
   <remove-project name="LineageOS/android_system_core" />
   <project remote="v500-github" name="android_system_core" path="system/core" revision="lineage-21.0" dest-branch="lineage-21.0" groups="pdk" />
   <remove-project name="LineageOS/android_bootable_recovery" />

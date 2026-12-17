@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<manifest>
-  <include name="platform/android14-6.1.xml" />
-  <include name="roomservice.xml" />
-</manifest>

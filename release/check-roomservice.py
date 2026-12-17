@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check V500 forks before the build. Platform and ACK keep upstream revisions."""
+"""Check V500 forks before the build. The upstream platform stays under LineageOS control."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -38,6 +38,10 @@ def check(document, resolved=False):
                 raise ValueError(f"{name} has a different {attr}")
         projects[path] = name
         names.add(key)
+    if projects.get("kernel/lge/v500") != "android_kernel_lge_v500":
+        raise ValueError("The complete V500 kernel must be checked out at kernel/lge/v500")
+    if set(projects).intersection({"kernel/lge/v500-port", "kernel/google/android14-6.1"}):
+        raise ValueError("Unneeded second V500 kernel checkout")
     if not projects:
         raise ValueError("No V500 projects")
     return projects

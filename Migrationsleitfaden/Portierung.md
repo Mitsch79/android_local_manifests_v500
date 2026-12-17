@@ -4,15 +4,12 @@ Der belastbare Ausgangspunkt ist der native LineageOS-21-Gerätebuild auf ARMv7.
 
 ## 1. Einen vergleichbaren Build herstellen
 
-Als reproduzierbare Referenz dient der feste Manifeststand `7df2058`. Er verbindet die Android-Plattform mit Gerätebaum, Vendor-Quellen, V500-Kernelport, Google-Kernel und den angepassten Plattformprojekten. Die später beschriebene Shader-Paketierung hat einen eigenen Quellstand. [Release-Manifest](https://github.com/Mitsch79/android_local_manifests_v500/blob/7df20588fb120018018157d76de1bf3f9a7dc4dd/release/pinned.xml) · [Geräte- und Plattformprojekte](https://github.com/Mitsch79/android_local_manifests_v500/blob/7df20588fb120018018157d76de1bf3f9a7dc4dd/v500.xml)
-
-Im separaten, nach diesem Manifest synchronisierten **21er**-Checkout erzeugen diese Befehle die drei Android-Abbilder.
+Als Referenz dient das physische LOS21-Produkt mit dem vollständigen V500-Kernel. Nach der [Synchronisierung](../README.md) erzeugt der reguläre Android-Bau Boot und System.
 
 ```sh
-bash vendor/lge/v500/prepare-v500-vendor.sh "$PWD"
 source build/envsetup.sh
-lunch lineage_v500-ap2a-userdebug
-m systemimage vendorimage ramdisk
+lunch lineage_v500_product-ap2a-userdebug
+m bootimage systemimage
 ```
 
 - [ ] Zuerst im gewählten 24er-Quellstand klären, ob sich ein vollständiges 32-Bit-System für `armv7-a-neon` und `armeabi-v7a` bauen lässt. Auf dem V500 laufen vier Krait-Kerne mit 2 GB RAM. Im 21er-Gerätebaum ist `cortex-a9` das Compilerziel. Für 24 Produktdefinition, verfügbare Kernelbasis, 32-Bit-Zygote/ART, Binder-ABI sowie die von System und Vendor angebotenen HAL-Versionen prüfen. Ziel der ersten Prüfung sind zusammenpassende System-, Vendor- und Ramdisk-Abbilder.
@@ -22,7 +19,7 @@ m systemimage vendorimage ramdisk
 
 Beim Port auf 24 die CPU-Takttabelle anhand der Sicherungsbits auswählen. Auf allen vier V500 mit Speed-Bin 1 (PVS 3, 4 oder 5) erreichte unter 6.1.177 jeder Kern im gebundenen Rechentest 1.728 MHz. Das Profil aktiviert die vier SAW-Regler, fordert vor den hohen Takten die gemeinsamen Versorgungen an und setzt L2 für Speed-Bin 1 auf 1.188 MHz, für 0/2/14 auf 1.134 MHz. Der DTB enthält die 25 regulären LG-Kombinationen. Nach jedem Port mit `python3 Kernels/6.1/check-v500-cpu-opps.py LG_KERNEL_REPO DTB` alle Spannungen, Hardwaremasken und die Sperre oberhalb 1.728 MHz prüfen. Der vollständige Tabellenstand wurde auf Nr. 3 (PVS 4) gebootet. Für den RAM-Test mit separatem V500_EXPORT_DIR aus dem Projektverzeichnis `V500_CPU_SCALING=1 V500_USB_CHARGING=0 bash Kernels/6.1/build.sh trace` verwenden. Mit zusätzlichem `V500_CPU_ENDURANCE=1` prüft das Profil 150 Sekunden lang Rechenergebnisse und vier Speicherbereiche zu je 16 MiB unter aktiver thermischer Regelung. Für jede CPU den SAW-Regler anhand von `cpu-supply` zuordnen und den Spannungswechsel synchron auf dieser CPU ausführen. Mit dieser Änderung absolvierten alle vier V500 den Mischlasttest ohne Spannungsfehler, Nr. 2 zweimal. Für den CPU-Warmstart auf dem V500 den Wakeup-IPI während des plattformspezifischen WFI-Aufrufs freigeben und danach für die reguläre IPI-Neuinitialisierung wieder deaktivieren. Auf allen vier Geräten CPU1/2/3 einzeln offline und online schalten, die jeweilige CPUFreq-Policy und anschließend die Mischlast prüfen. Auf Linux 6.1.177 gelangen alle zwölf Wiederanläufe und vier Lasttests. Für den Android-Start das Ziel `lineage21` verwenden. Der Android-14-Start mit CPUFreq ist auf Nr. 2 belegt. Die Prüfung auf 24 und die Langzeitmessung der Leistungsaufnahme stehen aus. [Geprüfter Taktpfad](https://github.com/Mitsch79/android_kernel_lge_v500/tree/e69487faa939f97e4ffba59cdcac33e179241ffa/Kernels/6.1)
 
-Der V500-Port packt ARM-`zImage`, angehängte DTB und die erweiterte Android-Ramdisk in das LG-Bootformat. Bewährte Parameter sind 2.048 Byte Seitengröße, Basis `0x80200000` und Dekompression nach `0x80208000`. Der Packer verwendet `mkbootimg` und `bump.py` aus dem 14.1-Baum. Er vergleicht Header und Abschlussbytes mit dem lokalen V500-Referenzboot und prüft die Grenze von 24 MiB. Der 6.1-Build verwendet gemeinsame Boarddateien aus dem Verzeichnis `Kernels/6.18`. [Packer](https://github.com/Mitsch79/android_kernel_lge_v500/blob/a9d3c213b777fc6ad36b0204461009d7041700d2/Kernels/pack-v500-boot.sh) · [Werkzeuge und lokale Eingaben](https://github.com/Mitsch79/android_kernel_lge_v500/blob/a9d3c213b777fc6ad36b0204461009d7041700d2/README.md)
+Der vollständige Linux-6.1-Quellbaum liegt in `kernel/lge/v500`. Der [Gerätebaum](https://github.com/Mitsch79/android_device_lge_v500/blob/lineage-21.0/mkbootimg.mk) packt das zImage mit Gerätebaum und Ramdisk. Der anschließende Hook prüft die Grenze von 24 MiB.
 
 - [ ] Vor dem ersten Test das ausgewählte Tablet und seine eigene Rücksicherung zuordnen. Boot und Recovery über ihre volle Länge hashen, Boot sichern und den TWRP-Rückweg prüfen. Für den Erststart den zeitbegrenzten Testboot mit Recovery-Watchdog verwenden. Nach der Rücksicherung beide Partitionen erneut vollständig vergleichen und das eingerichtete Referenzsystem starten.
 - [ ] Sieben RAM-Bänke und reservierte Bereiche aus der V500-DTB übernehmen. Auf 6.1 aktiviert `ARCH_MSM8960` den Qualcomm-Timer. Vier sichtbare CPUs, plausible Speichermenge, eMMC an SDCC1 und die GPT-Namen prüfen. Als unabhängige Lesekontrolle die ersten 65.536 Byte schreibgeschützt hashen und mit TWRP auf **demselben** Gerät vergleichen. Für frühe Bootfehler steht die über einen Neustart lesbare RAM-Konsole zur Verfügung.

@@ -1,71 +1,43 @@
-# LineageOS 21 sources for LG G Pad 8.3 Wi-Fi
+# LineageOS 21 for the LG G Pad 8.3 Wi-Fi (V500)
 
-[Roomservice](roomservice.xml) selects the integrated `lineage-21.0` branch once per V500 repository, including Trebuchet. Merge feature branches into that branch before using them in a build. The Android platform and the upstream Android Common Kernel retain their original revision pins.
+Use a regular LineageOS 21 checkout and one local manifest. The physical tablet target is `lineage_v500_product-ap2a-userdebug`. It builds Android 14 for ARMv7, Linux 6.1.177, the V500 firmware and the Adreno 320 graphics stack. This development target still uses permissive SELinux.
 
-The [V500 kernel comparison](Kernelvergleich.md) documents hardware support in LG firmware, LineageOS 14.1 and the 6.1 port, including which features depend on the build profile.
+## Build from a clean checkout
 
-The [LineageOS 21 milestone plan](Meilensteine.md) defines the device acceptance criteria for M7–M12.
+Use the usual Linux LineageOS 21 build prerequisites. On Ubuntu 22.04 the additional graphics build packages are `meson`, `ninja-build` and `python3-mako`. Install these once on the build host. Meson 0.61.2 and Ninja 1.10.1 were used for the V500 build. Keep the sources on a case-sensitive filesystem.
 
-## Physical V500 product
+From an empty directory, initialize LineageOS. Skip this first command in an existing LineageOS 21 checkout.
 
-The `release/pinned.xml` entry point includes the pinned platform, the ACK and the V500 branches. For the eMMC product
-use `bash .repo/manifests/release/build-v500.sh -j12 bootimage systemimage`.
-The device tree builds the early logo from the supplied image. The kernel
-port selects LG Prima and includes the WCN3660 configuration at build time.
-Provide the V30b files listed in `kernel/lge/v500-port/product/peripheral-firmware.sha256`
-under `V500_PERIPHERAL_FIRMWARE_DIR`, including all three files in `wlan/prima`.
-Existing prepared kernels are verified against the complete tree ID. Keep
-an older prepared kernel separately when changing to a new kernel revision.
+```sh
+repo init -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
+```
 
-## Existing LineageOS 21 checkout
-
-For an existing LineageOS 21 checkout, replace the old local overrides `v500.xml` and `v500-trebuchet.xml` with these two files. Keep only one copy of each override.
+Add the local manifest, sync and build.
 
 ```sh
 mkdir -p .repo/local_manifests
-base=https://raw.githubusercontent.com/Mitsch79/android_local_manifests_v500/lineage-21.0
-curl -fL "$base/roomservice.xml" -o .repo/local_manifests/roomservice.xml
-curl -fL "$base/platform/android14-6.1.xml" -o .repo/local_manifests/android14-6.1.xml
+curl -fL https://raw.githubusercontent.com/Mitsch79/android_local_manifests_v500/lineage-21.0/roomservice.xml -o .repo/local_manifests/roomservice.xml
 repo sync -c
-```
-
-Use a clean checkout or back up existing local sources in those paths before syncing.
-
-## V500 setup wizard
-
-The wizard loads languages and time zones asynchronously, preserves navigation history and remembers selections when users revisit a page. SetupCompat carries the wizard brightness into the delegated lock screen and provides visible button feedback. The Settings fork lets users open developer options on builds without a Bluetooth adapter.
-
-## Fresh checkout with pinned platform revisions
-
-The build checks both the declared and resolved V500 projects via `release/check-roomservice.py`. Use `repo manifest -r -o source-manifest.xml` to archive exact inputs after a build. A fresh sync follows the published branch heads, so local commits must be published before another machine can retrieve them.
-
-The V500 setup wizard can reuse OpenGL programs compiled on a training tablet with the same HWUI and Mesa build. To include them in the system image, follow the [device shader training instructions](https://github.com/Mitsch79/android_device_lge_v500/tree/lineage-21.0#precompile-the-setup-wizards-graphics-programs).
-
-```sh
-repo init -u https://github.com/Mitsch79/android_local_manifests_v500 -b lineage-21.0 -m release/pinned.xml --git-lfs
-repo sync -c
-bash vendor/lge/v500/prepare-v500-vendor.sh "$PWD"
 source build/envsetup.sh
-lunch lineage_v500-ap2a-userdebug
-m systemimage vendorimage ramdisk
+lunch lineage_v500_product-ap2a-userdebug
+m
 ```
 
-The [kernel branch](https://github.com/Mitsch79/android_kernel_lge_v500/tree/lineage-21.0) documents the additional boot-image inputs, toolchain and kernel build. Firmware and the device-specific reference boot image must be supplied locally.
+The main outputs are `boot.img` and `system.img` in `$ANDROID_PRODUCT_OUT`. To build only this pair use `m bootimage systemimage`. This target keeps the existing recovery separate. A successful build alone does not establish that an update package is safe to install.
 
-### Verify the M6 graphics profile
+## What the manifest provides
 
-In the same shell used for `lunch`, check the vendor properties in the built product.
+- [Kernel](https://github.com/Mitsch79/android_kernel_lge_v500/tree/lineage-21.0) at `kernel/lge/v500` with the full source, `v500_defconfig` and all 43 firmware and calibration inputs.
+- [Device](https://github.com/Mitsch79/android_device_lge_v500/tree/lineage-21.0) at `device/lge/v500` with product configuration, Android HALs, boot logo and the LG boot image packaging hook.
+- [Vendor](https://github.com/Mitsch79/android_vendor_lge_v500/tree/lineage-21.0) at `vendor/lge/v500` with the complete Mesa 23.2.1 build sources and the V500 Freedreno changes already integrated.
+- The existing LineageOS 21 overrides for charging, recovery display, media, hardware services and low-memory UI performance. Each V500 repository appears once on `lineage-21.0`.
 
-```sh
-grep -E '^(ro\.hardware\.(egl|gralloc)|vendor\.hwc\.backend_override|vendor\.minigbm\.debug|ro\.sf\.lcd_density)=' "$ANDROID_PRODUCT_OUT/vendor/build.prop"
-```
+The build uses the synced source files directly. There is no separate kernel preparation step, firmware download, graphics source download or per-user makefile. Generated shader caches are optional.
 
-The native M6 profile selects Mesa, `minigbm_msm`, the `client` backend, linear scanout buffers (`nocompression`) and 280 logical dpi. An enabled `.v500-half-client` marker in the device checkout selects a different build profile. For a graphics comparison, keep the same system, vendor and boot inputs except for the component under test.
+## Moving from the earlier build layout
 
-On the selected tablet, `adb shell dumpsys SurfaceFlinger --comp-displays` reports the framebuffer dimensions and the validated composition type of each visible layer. Check these in the scene under test. To time a transition inside the shared setup window, match the target page's draw token to its presented display frame. [Android FrameTimeline](https://perfetto.dev/docs/data-sources/frametimeline)
+Use a fresh checkout for the simplest migration. Keep a backup of any local work. Older checkouts may have a generated kernel under `kernel/lge/v500`, a generated `external/mesa3d-v500`, a device-local `mesa23.mk` and extra V500 XML files. Keep those generated trees and old overrides outside the new checkout to avoid path conflicts. For a standard checkout, [roomservice.xml](roomservice.xml) is the only V500 manifest required.
 
-## Temporary Trebuchet backport
+The [optional manifest check](release/check-roomservice.py) and [older pinned platform entry point](release/pinned.xml) remain available for reproducing the platform baseline. To record the exact revisions used by any checkout, run `repo manifest -r -o source-manifest.xml`.
 
-The Trebuchet entry in `roomservice.xml` replaces `packages/apps/Trebuchet`. The fork is based on LineageOS 21 at `08002b5483685be3457908456afb42277eed4e08` and backports the [upstream unlock callback fix](https://github.com/LineageOS/android_packages_apps_Trebuchet/commit/a9355d4dba3f0bf93cb1a28eb738c6c05dc43ca9). A destroyed Quickstep service could otherwise register the recents input consumer a second time when its user unlocks.
-
-When the platform includes the same fix, retire the Trebuchet override and verify first-time setup and HOME on reboot.
+[Kernel comparison](Kernelvergleich.md) · [Device milestones](Meilensteine.md) · [Migration notes](Migrationsleitfaden/Portierung.md)
