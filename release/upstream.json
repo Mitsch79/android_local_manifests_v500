@@ -25,7 +25,7 @@
     "name": "LineageOS/android_frameworks_base",
     "remote": "github",
     "fork": "android_frameworks_base",
-    "base": "631771503aae14fe05f40bc0e4b850548bc39aa5"
+    "base": "d4d76baa424bd1c634ac6f3a537d4b1c0b03ae15"
   },
   {
     "path": "frameworks/native",
@@ -46,21 +46,21 @@
     "name": "LineageOS/android_packages_apps_Settings",
     "remote": "github",
     "fork": "android_packages_apps_Settings",
-    "base": "e09b19833a66482ba32251c07f342056cad9bc4a"
+    "base": "7a93aff93ec521f9e30c82232e6245248476124e"
   },
   {
     "path": "packages/apps/SetupWizard",
     "name": "LineageOS/android_packages_apps_SetupWizard",
     "remote": "github",
     "fork": "android_packages_apps_SetupWizard",
-    "base": "e58f07efee4ba3d69d6b4922d5bbf4707da6e033"
+    "base": "f6a547c4cab419d7e5e1b7c7b4c42622e67213d9"
   },
   {
     "path": "packages/apps/Trebuchet",
     "name": "LineageOS/android_packages_apps_Trebuchet",
     "remote": "github",
     "fork": "android_packages_apps_Trebuchet",
-    "base": "08002b5483685be3457908456afb42277eed4e08"
+    "base": "ed7a26996d80290b3c35116415893c32cfe88bbd"
   },
   {
     "path": "system/core",
