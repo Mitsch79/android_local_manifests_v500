@@ -1,0 +1,80 @@
+[
+  {
+    "path": "bootable/recovery",
+    "name": "LineageOS/android_bootable_recovery",
+    "remote": "github",
+    "fork": "android_bootable_recovery",
+    "base": "8d9befac75660d6c62817dc16389c876f73e8f48"
+  },
+  {
+    "path": "external/setupcompat",
+    "name": "LineageOS/android_external_setupcompat",
+    "remote": "github",
+    "fork": "android_external_setupcompat",
+    "base": "f4d805793a0bfb820fed5f794c0cfe9ed2a48b1b"
+  },
+  {
+    "path": "external/v4l2_codec2",
+    "name": "platform/external/v4l2_codec2",
+    "remote": "aosp",
+    "fork": "android_external_v4l2_codec2",
+    "base": "56e8276bb0d187a7765566388a66d7116d92bfd1"
+  },
+  {
+    "path": "frameworks/base",
+    "name": "LineageOS/android_frameworks_base",
+    "remote": "github",
+    "fork": "android_frameworks_base",
+    "base": "631771503aae14fe05f40bc0e4b850548bc39aa5"
+  },
+  {
+    "path": "frameworks/native",
+    "name": "LineageOS/android_frameworks_native",
+    "remote": "github",
+    "fork": "android_frameworks_native",
+    "base": "868fb385a543215815366e6cc63bb81f7a50ee8d"
+  },
+  {
+    "path": "hardware/interfaces",
+    "name": "LineageOS/android_hardware_interfaces",
+    "remote": "github",
+    "fork": "android_hardware_interfaces",
+    "base": "3ba9400807f759bb405b2292766bb3aff0c8d27c"
+  },
+  {
+    "path": "packages/apps/Settings",
+    "name": "LineageOS/android_packages_apps_Settings",
+    "remote": "github",
+    "fork": "android_packages_apps_Settings",
+    "base": "e09b19833a66482ba32251c07f342056cad9bc4a"
+  },
+  {
+    "path": "packages/apps/SetupWizard",
+    "name": "LineageOS/android_packages_apps_SetupWizard",
+    "remote": "github",
+    "fork": "android_packages_apps_SetupWizard",
+    "base": "e58f07efee4ba3d69d6b4922d5bbf4707da6e033"
+  },
+  {
+    "path": "packages/apps/Trebuchet",
+    "name": "LineageOS/android_packages_apps_Trebuchet",
+    "remote": "github",
+    "fork": "android_packages_apps_Trebuchet",
+    "base": "08002b5483685be3457908456afb42277eed4e08"
+  },
+  {
+    "path": "system/core",
+    "name": "LineageOS/android_system_core",
+    "remote": "github",
+    "fork": "android_system_core",
+    "base": "ec299bf6da55702b7b9675d60a0faf2815f0dc6d"
+  },
+  {
+    "path": "external/drm_hwcomposer",
+    "name": "platform/external/drm_hwcomposer",
+    "remote": "aosp",
+    "fork": "android_external_drm_hwcomposer",
+    "base": "3dc0f160184320e76be35f6a123db771bdf84020",
+    "optional": true
+  }
+]

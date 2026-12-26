@@ -30,9 +30,23 @@ The main outputs are `boot.img` and `system.img` in `$ANDROID_PRODUCT_OUT`. To b
 - [Kernel](https://github.com/Mitsch79/android_kernel_lge_v500/tree/lineage-21.0) at `kernel/lge/v500` with the full source, `v500_defconfig` and all 43 firmware and calibration inputs.
 - [Device](https://github.com/Mitsch79/android_device_lge_v500/tree/lineage-21.0) at `device/lge/v500` with product configuration, Android HALs, boot logo and the LG boot image packaging hook.
 - [Vendor](https://github.com/Mitsch79/android_vendor_lge_v500/tree/lineage-21.0) at `vendor/lge/v500` with the complete Mesa 23.2.1 build sources and the V500 Freedreno changes already integrated.
+- [Native framework](https://github.com/Mitsch79/android_frameworks_native/tree/lineage-21.0) at `frameworks/native` preserves 64-bit display statistics on ARM32. The platform projects keep their upstream Git ancestry.
 - The existing LineageOS 21 overrides for charging, recovery display, media, hardware services and low-memory UI performance. Each V500 repository appears once on `lineage-21.0`.
 
 The build uses the synced source files directly. There is no separate kernel preparation step, firmware download, graphics source download or per-user makefile. Generated shader caches are optional.
+
+## Merging LineageOS and security updates
+
+The regular manifest selects thirteen V500 projects. The [experimental DRM composer](https://github.com/Mitsch79/android_external_drm_hwcomposer/tree/lineage-21.0) stays in its own repository pending device validation. The standard build keeps the composer selected by the stock Android manifest.
+
+Run the following commands in this manifest repository. The first command previews missing LineageOS commits using the authenticated GitHub CLI. The second runs offline regression tests. After synchronizing a V500 Android checkout, add `--android-top /path/to/android` to check its effective manifest and SurfaceFlinger source.
+
+```sh
+python3 -B release/check-github.py
+python3 -B release/test-v500.py
+```
+
+For a release, [compare the exact upstream revisions](release/upstream.md), including the AOSP projects. Merge changes in each affected repository, rerun the tests, build and test the device. CI runs the repository checks on pushes and pull requests targeting `lineage-21.0`. Keep full history for integration work. The build consumes the checked-out files directly.
 
 ## Moving from the earlier build layout
 

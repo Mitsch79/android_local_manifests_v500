@@ -2,6 +2,7 @@
 """Check V500 forks before the build. The upstream platform stays under LineageOS control."""
 from pathlib import Path
 import argparse
+import json
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -12,11 +13,29 @@ REMOTE = "v500-github"
 URL = "https://github.com/Mitsch79"
 
 
+def inventory():
+    rows = json.loads((ROOT / "release/upstream.json").read_text(encoding="utf-8"))
+    active = [r for r in rows if r["path"] != "external/drm_hwcomposer"]
+    required = {r["path"]: r["fork"] for r in active}
+    for kind in ("device", "vendor", "kernel"):
+        required[f"{kind}/lge/v500"] = f"android_{kind}_lge_v500"
+    return required, {r["name"] for r in active}
+
+
 def check(document, resolved=False):
     remotes = {e.get("name"): e.get("fetch", "").rstrip("/")
                for e in document.findall("remote")}
-    if remotes.get(REMOTE) != URL:
+    if remotes.get(REMOTE) != URL or len(remotes) != len(document.findall("remote")):
         raise ValueError("Missing or unexpected V500 source remote")
+    required, replaces = inventory()
+    if not resolved:
+        removed = [r.get("name") for r in document.findall("remove-project")]
+        if set(removed) != replaces or len(removed) != len(replaces):
+            raise ValueError("Each platform replacement must remove its upstream project once")
+    else:
+        for path in required:
+            if sum(p.get("path", p.get("name")) == path for p in document.iter("project")) != 1:
+                raise ValueError(f"Expected a single project at {path}")
     if not resolved and any(e.tag not in ("remote", "project", "remove-project")
                             for e in document):
         raise ValueError("Roomservice must declare its projects directly")
@@ -42,8 +61,8 @@ def check(document, resolved=False):
         raise ValueError("The complete V500 kernel must be checked out at kernel/lge/v500")
     if set(projects).intersection({"kernel/lge/v500-port", "kernel/google/android14-6.1"}):
         raise ValueError("Unneeded second V500 kernel checkout")
-    if not projects:
-        raise ValueError("No V500 projects")
+    if projects != required:
+        raise ValueError("V500 path or project name differs from the release inventory")
     return projects
 
 
