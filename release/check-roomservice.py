@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import json
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -12,51 +13,40 @@ BRANCH = "lineage-21.0"
 REMOTE = "v500-github"
 URL = "https://github.com/Mitsch79"
 HWC = "external/drm_hwcomposer"
-H92 = ROOT / "experimental/roomservice-h92.xml"
 
 
-def inventory(include_hwc=False):
-    rows = json.loads((ROOT / "release/upstream.json").read_text(encoding="utf-8"))
-    active = [r for r in rows if include_hwc or r["path"] != HWC]
+def inventory():
+    active = json.loads((ROOT / "release/upstream.json").read_text(encoding="utf-8"))
     required = {r["path"]: r["fork"] for r in active}
+    if len(active) != 11 or len(required) != 11 or HWC in required or "frameworks/av" not in required:
+        raise ValueError("Expected eleven platform forks and the original AOSP composer")
     for kind in ("device", "vendor", "kernel"):
         required[f"{kind}/lge/v500"] = f"android_{kind}_lge_v500"
     return required, {r["name"] for r in active}
 
 
-def with_hwc(document, extra):
-    """Validate the normal manifest first, then append only the H92 replacement."""
-    check(document)
-    if (extra.tag != "manifest" or extra.attrib
-            or [e.tag for e in extra] != ["remove-project", "project"]
-            or any(len(e) for e in extra)
-            or extra[0].attrib != {"name": "platform/" + HWC}
-            or extra[1].attrib != {"path": HWC, "name": "android_external_drm_hwcomposer",
-                                   "remote": REMOTE, "revision": BRANCH, "dest-branch": BRANCH,
-                                   "groups": "drm_hwcomposer,pdk-fs"}):
-        raise ValueError("The H92 opt-in must replace only the AOSP composer")
-    combined = ET.Element("manifest")
-    combined.extend(document)
-    combined.extend(extra)
-    return combined
-
-
-def check(document, resolved=False, include_hwc=False):
+def check(document, resolved=False):
     remotes = {e.get("name"): e.get("fetch", "").rstrip("/")
                for e in document.findall("remote")}
     if remotes.get(REMOTE) != URL or len(remotes) != len(document.findall("remote")):
         raise ValueError("Missing or unexpected V500 source remote")
-    required, replaces = inventory(include_hwc)
+    required, replaces = inventory()
     if not resolved:
         removed = [r.get("name") for r in document.findall("remove-project")]
         if set(removed) != replaces or len(removed) != len(replaces):
             raise ValueError("Each platform replacement must remove its upstream project once")
     else:
-        if not include_hwc:
-            composer = [p for p in document.iter("project") if p.get("path", p.get("name")) == HWC]
-            if (len(composer) != 1 or composer[0].get("name") != "platform/" + HWC
-                    or composer[0].get("remote") != "aosp"):
-                raise ValueError("The regular checkout requires the AOSP composer")
+        composer = [p for p in document.iter("project")
+                    if p.get("path", p.get("name")) == HWC or p.get("name") == "platform/" + HWC]
+        if (len(composer) != 1 or composer[0].get("path") != HWC
+                or composer[0].get("name") != "platform/" + HWC
+                or composer[0].get("remote") != "aosp"
+                or remotes.get("aosp") != "https://android.googlesource.com"):
+            raise ValueError("The checkout requires the original AOSP composer")
+        # Repo may inherit the release tag from the AOSP remote.
+        revision = composer[0].get("revision") or document.find("./remote[@name='aosp']").get("revision")
+        if not re.fullmatch(r"(?:refs/tags/)?android-14\.0\.0_r[0-9]+|[0-9a-f]{40}", revision or ""):
+            raise ValueError("Expected the Android 14 release tag or resolved AOSP composer revision")
         for path in required:
             if sum(p.get("path", p.get("name")) == path for p in document.iter("project")) != 1:
                 raise ValueError(f"Expected a single project at {path}")
@@ -93,16 +83,12 @@ def check(document, resolved=False, include_hwc=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--android-top", type=Path)
-    parser.add_argument("--include-hwc", action="store_true", help="Check the separate H92 test configuration")
     args = parser.parse_args()
-    document = ET.parse(ROOT / "roomservice.xml").getroot()
-    if args.include_hwc:
-        document = with_hwc(document, ET.parse(H92).getroot())
-    expected = check(document, include_hwc=args.include_hwc)
+    expected = check(ET.parse(ROOT / "roomservice.xml").getroot())
     if args.android_top:
         top = args.android_top.resolve()
         raw = subprocess.check_output([sys.executable, ".repo/repo/repo", "manifest"], cwd=top)
-        if check(ET.fromstring(raw), resolved=True, include_hwc=args.include_hwc) != expected:
+        if check(ET.fromstring(raw), resolved=True) != expected:
             raise ValueError("Effective V500 project list differs from roomservice.xml")
         for path, name in expected.items():
             repo = top / path

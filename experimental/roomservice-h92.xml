@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<manifest>
-  <!-- Experimental only. Load after roomservice.xml in a separate test checkout. -->
-  <remove-project name="platform/external/drm_hwcomposer" />
-  <project remote="v500-github" name="android_external_drm_hwcomposer" path="external/drm_hwcomposer" revision="lineage-21.0" dest-branch="lineage-21.0" groups="drm_hwcomposer,pdk-fs" />
-</manifest>

@@ -28,7 +28,7 @@ class Audit(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.top = Path(folder.name)
-        self.rows = audit.load_forks(True)
+        self.rows = audit.load_forks()
         self.row = next(r for r in self.rows if r["path"] == "frameworks/native")
         self.repo = self.top / self.row["path"]
         self.repo.mkdir(parents=True)
@@ -131,11 +131,10 @@ class Audit(unittest.TestCase):
             return {p: p.read_bytes() for p in self.repo.rglob("*") if p.is_file()}
 
         before = contents()
-        self.assertEqual(len(run(0, "--include-hwc")), 12)
-        self.assertEqual(contents(), before)
-        doc.remove(doc.find("project[@path='external/drm_hwcomposer']"))
         self.assertEqual(len(run(0)), 11)
-        self.assertIn("missing-upstream", {r["status"] for r in run(2, "--include-hwc")})
+        self.assertEqual(contents(), before)
+        doc.remove(doc.find("project[@path='frameworks/av']"))
+        self.assertIn("missing-upstream", {r["status"] for r in run(2)})
         doc.append(doc.find("project"))
         self.assertIn("error", run(2))
 

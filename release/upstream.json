@@ -75,13 +75,5 @@
     "remote": "github",
     "fork": "android_system_core",
     "base": "ec299bf6da55702b7b9675d60a0faf2815f0dc6d"
-  },
-  {
-    "path": "external/drm_hwcomposer",
-    "name": "platform/external/drm_hwcomposer",
-    "remote": "aosp",
-    "fork": "android_external_drm_hwcomposer",
-    "base": "3dc0f160184320e76be35f6a123db771bdf84020",
-    "optional": true
   }
 ]

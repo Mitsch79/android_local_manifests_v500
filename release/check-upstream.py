@@ -11,7 +11,6 @@ import xml.etree.ElementTree as ET
 
 
 HERE = Path(__file__).resolve().parent
-HWC = "external/drm_hwcomposer"
 OID = re.compile(r"[0-9a-f]{40}")
 FETCH = {"github": {"..", "https://github.com"}, "aosp": {"https://android.googlesource.com"}}
 ENV = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
@@ -26,23 +25,23 @@ class Problem(Exception):
         self.status = status
 
 
-def load_forks(include_hwc):
+def load_forks():
     rows = json.loads((HERE / "upstream.json").read_text(encoding="utf-8"))
     seen = set()
     for r in rows:
         path = r["path"]
         if (not re.fullmatch(r"[a-zA-Z0-9_]+(?:/[a-zA-Z0-9_]+)+", path) or path in seen
                 or not OID.fullmatch(r["base"]) or r["fork"] != "android_" + path.replace("/", "_")
-                or r.get("optional", False) is not (path == HWC)):
+                or "optional" in r or path == "external/drm_hwcomposer"):
             raise ValueError("Invalid or duplicate fork entry")
         seen.add(path)
-        aosp = path in (HWC, "external/v4l2_codec2")
+        aosp = path == "external/v4l2_codec2"
         if (r["remote"] != ("aosp" if aosp else "github")
                 or r["name"] != ("platform/" + path if aosp else "LineageOS/" + r["fork"])):
             raise ValueError("Invalid upstream identity for " + path)
-    if not {HWC, "frameworks/av"} <= seen or len(seen) != 12:
-        raise ValueError("Expected eleven mandatory forks including frameworks/av and one optional composer fork")
-    return [r for r in rows if include_hwc or r["path"] != HWC]
+    if "frameworks/av" not in seen or len(seen) != 11:
+        raise ValueError("Expected eleven platform forks including frameworks/av")
+    return rows
 
 
 def manifest(filename):
@@ -142,12 +141,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True, help="Stock repo manifest -r XML")
     parser.add_argument("--android-top", type=Path, required=True, help="V500 checkout root")
-    parser.add_argument("--include-hwc", action="store_true", help="Also check the test composer fork")
     parser.add_argument("--json", action="store_true", help="Print the full comparison as JSON")
     args = parser.parse_args()
     try:
         projects, remotes = manifest(args.manifest)
-        rows = [compare(r, projects, remotes, args.android_top) for r in load_forks(args.include_hwc)]
+        rows = [compare(r, projects, remotes, args.android_top) for r in load_forks()]
     except (OSError, ValueError, TypeError, KeyError, ET.ParseError) as ex:
         message = "Cannot read manifest, fork list or Git environment: " + type(ex).__name__
         if args.json:

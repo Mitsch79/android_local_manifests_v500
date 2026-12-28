@@ -38,7 +38,7 @@ class ManifestTest(unittest.TestCase):
         for attr in ("revision", "dest-branch"):
             self.assertEqual(project.get(attr), "lineage-21.0")
             bad = copy.deepcopy(self.doc)
-            bad.find("./project[@path='frameworks/av']").set(attr, "v500-webview-live108")
+            bad.find("./project[@path='frameworks/av']").set(attr, "other-branch")
             with self.assertRaises(ValueError):
                 check.check(bad)
 
@@ -65,62 +65,70 @@ class ManifestTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         check.check(bad)
 
+    def resolve(self):
+        stock = ET.parse(HERE.parent / "platform/lineage-21.0.xml").getroot()
+        resolved = copy.deepcopy(stock)
+        for entry in self.doc:
+            if entry.tag == "remove-project":
+                old, = resolved.findall("./project[@name='%s']" % entry.get("name"))
+                resolved.remove(old)
+            else:
+                resolved.append(entry)
+        return stock, resolved
+
     def test_resolved_collision(self):
-        for node in self.doc.findall('remove-project'):
-            self.doc.remove(node)
-        ET.SubElement(self.doc, 'project', path='external/drm_hwcomposer',
-                      remote='aosp', name='platform/external/drm_hwcomposer')
-        check.check(self.doc, resolved=True)
-        ET.SubElement(self.doc, 'project', path='frameworks/native',
+        _, resolved = self.resolve()
+        ET.SubElement(resolved, 'project', path='frameworks/native',
                       remote='github', name='LineageOS/android_frameworks_native')
         with self.assertRaises(ValueError):
-            check.check(self.doc, resolved=True)
+            check.check(resolved, resolved=True)
 
-    def test_regular_and_experimental_platform(self):
-        extra = ET.parse(check.H92).getroot()
-        combined = check.with_hwc(self.doc, extra)
-        regular = check.check(self.doc)
-        experiment = check.check(combined, include_hwc=True)
-        self.assertEqual(experiment, {**regular, check.HWC: "android_external_drm_hwcomposer"})
-        with self.assertRaises(ValueError):
-            check.check(combined)
-        with self.assertRaises(ValueError):
-            check.check(self.doc, include_hwc=True)
-        stock = ET.parse(HERE.parent / "platform/lineage-21.0.xml").getroot()
+    def test_release_platform(self):
+        expected = check.check(self.doc)
+        stock, resolved = self.resolve()
         original = {p.get("path", p.get("name")): p.attrib for p in stock.findall("project")}
-        for manifest, include_hwc, expected in ((self.doc, False, regular), (combined, True, experiment)):
-            resolved = copy.deepcopy(stock)
-            for entry in manifest:
-                if entry.tag == "remove-project":
-                    old, = resolved.findall("./project[@name='%s']" % entry.get("name"))
-                    resolved.remove(old)
-                else:
-                    resolved.append(entry)
-            projects = resolved.findall("project")
-            actual = {p.get("path", p.get("name")): p.attrib for p in projects}
-            self.assertEqual(len(actual), len(projects))
-            self.assertEqual(set(actual), set(original) | set(expected))
-            for path, attrs in original.items():
-                if path in expected:
-                    self.assertEqual(actual[path]["name"], expected[path])
-                    self.assertEqual(actual[path].get("groups"), attrs.get("groups"))
-                else:
-                    self.assertEqual(actual[path], attrs)
-            self.assertEqual(check.check(resolved, resolved=True, include_hwc=include_hwc), expected)
-            with self.assertRaises(ValueError):
-                check.check(resolved, resolved=True, include_hwc=not include_hwc)
+        projects = resolved.findall("project")
+        actual = {p.get("path", p.get("name")): p.attrib for p in projects}
+        self.assertEqual(len(actual), len(projects))
+        self.assertEqual(set(actual), set(original) | set(expected))
+        for path, attrs in original.items():
+            if path in expected:
+                self.assertEqual(actual[path]["name"], expected[path])
+                self.assertEqual(actual[path].get("groups"), attrs.get("groups"))
+            else:
+                self.assertEqual(actual[path], attrs)
+        self.assertEqual(check.check(resolved, resolved=True), expected)
+        # A regular repo manifest can inherit the tag from its remote.
+        composer = resolved.find("./project[@path='external/drm_hwcomposer']")
+        del composer.attrib["revision"]
+        self.assertEqual(check.check(resolved, resolved=True), expected)
 
-    def test_reject_unsafe_composer_overrides(self):
-        for attr, value in (("path", "frameworks/av"), ("revision", "v500-rgb-live104"),
-                            ("remote", "github"), ("groups", "pdk")):
-            extra = ET.parse(check.H92).getroot()
-            extra.find("project").set(attr, value)
-            with self.assertRaises(ValueError):
-                check.with_hwc(self.doc, extra)
-        extra = ET.parse(check.H92).getroot()
-        extra.append(self.native)
+    def test_reject_composer_overrides(self):
+        _, resolved = self.resolve()
+        for attr, value in (("path", "external/other"), ("revision", "other-branch"),
+                            ("remote", "github"), ("name", "other/composer")):
+            with self.subTest(attr=attr):
+                bad = copy.deepcopy(resolved)
+                bad.find("./project[@path='external/drm_hwcomposer']").set(attr, value)
+                with self.assertRaises(ValueError):
+                    check.check(bad, resolved=True)
+        for action in ("drop", "duplicate", "redirect"):
+            with self.subTest(action=action):
+                bad = copy.deepcopy(resolved)
+                composer = bad.find("./project[@path='external/drm_hwcomposer']")
+                if action == "drop":
+                    bad.remove(composer)
+                elif action == "duplicate":
+                    bad.append(copy.deepcopy(composer))
+                else:
+                    bad.find("./remote[@name='aosp']").set("fetch", "https://example.invalid")
+                with self.assertRaises(ValueError):
+                    check.check(bad, resolved=True)
+        ET.SubElement(self.doc, "remove-project", name="platform/external/drm_hwcomposer")
+        ET.SubElement(self.doc, "project", path="external/drm_hwcomposer", remote="v500-github",
+                      name="other_composer", revision="lineage-21.0")
         with self.assertRaises(ValueError):
-            check.with_hwc(self.doc, extra)
+            check.check(self.doc)
 
 
 if __name__ == '__main__':
