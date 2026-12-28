@@ -119,7 +119,11 @@ class Audit(unittest.TestCase):
             self.assertEqual(result.returncode, code, result.stderr + result.stdout)
             return json.loads(result.stdout)
 
-        self.assertEqual(len(run(1)), 10)
+        regular = run(1)
+        self.assertEqual(len(regular), 11)
+        av, = (r for r in regular if r["path"] == "frameworks/av")
+        self.assertEqual(av["name"], "LineageOS/android_frameworks_av")
+        self.assertEqual(av["status"], "integrated")
         self.set_head(self.later)
         (self.repo / "local-work").write_text("unchanged", encoding="utf-8")
 
@@ -127,10 +131,10 @@ class Audit(unittest.TestCase):
             return {p: p.read_bytes() for p in self.repo.rglob("*") if p.is_file()}
 
         before = contents()
-        self.assertEqual(len(run(0, "--include-hwc")), 11)
+        self.assertEqual(len(run(0, "--include-hwc")), 12)
         self.assertEqual(contents(), before)
         doc.remove(doc.find("project[@path='external/drm_hwcomposer']"))
-        self.assertEqual(len(run(0)), 10)
+        self.assertEqual(len(run(0)), 11)
         self.assertIn("missing-upstream", {r["status"] for r in run(2, "--include-hwc")})
         doc.append(doc.find("project"))
         self.assertIn("error", run(2))

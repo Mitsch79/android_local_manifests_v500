@@ -40,8 +40,8 @@ def load_forks(include_hwc):
         if (r["remote"] != ("aosp" if aosp else "github")
                 or r["name"] != ("platform/" + path if aosp else "LineageOS/" + r["fork"])):
             raise ValueError("Invalid upstream identity for " + path)
-    if HWC not in seen or len(seen) != 11:
-        raise ValueError("Expected ten mandatory forks and one optional composer fork")
+    if not {HWC, "frameworks/av"} <= seen or len(seen) != 12:
+        raise ValueError("Expected eleven mandatory forks including frameworks/av and one optional composer fork")
     return [r for r in rows if include_hwc or r["path"] != HWC]
 
 

@@ -18,22 +18,26 @@ def main():
     parser.add_argument("--android-top", type=Path, help="Synced V500 Android tree")
     parser.add_argument("--stock-manifest", type=Path, help="Stock repo manifest -r")
     parser.add_argument("--composer", type=Path, help="Separate experimental composer checkout")
+    parser.add_argument("--include-hwc", action="store_true", help="Check the H92 opt-in in the Android tree")
     args = parser.parse_args()
     if args.stock_manifest and not args.android_top:
         parser.error("--stock-manifest requires --android-top")
-    run(HERE / "check-roomservice.py")
+    extra = ["--include-hwc"] if args.include_hwc else []
+    run(HERE / "check-roomservice.py", *extra)
     run(HERE / "test-roomservice.py")
     run(HERE / "test-upstream.py")
     run(HERE / "test-github.py")
     if args.android_top:
         top = args.android_top.resolve()
-        run(HERE / "check-roomservice.py", "--android-top", top)
+        run(HERE / "check-roomservice.py", "--android-top", top, *extra)
         run(top / "frameworks/native/services/surfaceflinger/tests/v500/test_display_stats.py")
+        if args.include_hwc and not args.composer:
+            run(top / "external/drm_hwcomposer/tests/v500/test.py")
     if args.composer:
         run(args.composer.resolve() / "tests/v500/test.py")
     if args.stock_manifest:
         run(HERE / "check-upstream.py", "--android-top", top,
-            "--manifest", args.stock_manifest.resolve())
+            "--manifest", args.stock_manifest.resolve(), *extra)
     else:
         print("No stock manifest supplied. Upstream inclusion has not been assessed.")
 

@@ -21,6 +21,13 @@
     "base": "56e8276bb0d187a7765566388a66d7116d92bfd1"
   },
   {
+    "path": "frameworks/av",
+    "name": "LineageOS/android_frameworks_av",
+    "remote": "github",
+    "fork": "android_frameworks_av",
+    "base": "6ac8a1736fad3e66e8ca104fbf86fd630cd1373c"
+  },
+  {
     "path": "frameworks/base",
     "name": "LineageOS/android_frameworks_base",
     "remote": "github",

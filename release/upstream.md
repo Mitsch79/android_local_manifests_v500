@@ -8,7 +8,7 @@ sufficient.
 
 ## Quick check on GitHub
 
-Run `python3 -B release/check-github.py` from the manifest repository with the GitHub CLI authenticated. This reads the public GitHub comparison for each of the nine LineageOS forks. It reports incoming commits and the number of files changed on both sides since the common ancestor. Use `--json` for the file names. A truncated file list gives an unknown count. Disjoint paths can still interact at runtime. Exit status 0 means no incoming commits in these nine comparisons, 1 means available updates and 2 means incomplete data.
+Run `python3 -B release/check-github.py` from the manifest repository with the GitHub CLI authenticated. This reads the public GitHub comparison for each of the ten LineageOS forks, including `frameworks/av`. It reports incoming commits and the number of files changed on both sides since the common ancestor. Use `--json` for the file names. A truncated file list gives an unknown count. Disjoint paths can still interact at runtime. Exit status 0 means no incoming commits in these ten comparisons, 1 means available updates and 2 means incomplete data.
 
 The GitHub comparison follows the moving `lineage-21.0` branches. It excludes AOSP tags, device repositories, vendor code, the kernel and projects inherited directly from the platform. For a reproducible check use a resolved stock release manifest and the local commit history below.
 
@@ -28,11 +28,10 @@ The GitHub comparison follows the moving `lineage-21.0` branches. It excludes AO
 
 ```sh
 python3 -B release/check-upstream.py --manifest "$STOCK_XML" --android-top "$V500_TOP"
-python3 -B release/check-upstream.py --manifest "$STOCK_XML" --android-top "$V500_TOP" --include-hwc --json
 python3 -B release/test-upstream.py -v
 ```
 
-The standard run checks the ten Android platform forks listed in
+The standard run checks the eleven required Android platform forks listed in
 [upstream.json](upstream.json). Include the optional composer only when the
 test checkout uses the V500 fork at `external/drm_hwcomposer`. The tests create
 temporary repositories and use no external services.
@@ -67,10 +66,16 @@ the inputs cannot be read.
 
 For example, in the standalone `android_frameworks_native` checkout, add `https://github.com/LineageOS/android_frameworks_native.git` as `upstream` once if it is missing. Fetch `lineage-21.0`, then merge the reviewed stock commit on a branch based on the V500 `lineage-21.0` tip. For AOSP use the original repository under `https://android.googlesource.com/` and the revision supplied by the stock manifest. Keep each complete project and its normal history. Keep local topic branches and any uncommitted edits separate from a release checkout.
 
-Run the regression checks in that checkout before submitting the merge. From the manifest repository, the following command checks the effective V500 manifest, runs the source-level tests from the two projects and verifies the regular fork histories. Omit `--composer` when the experimental checkout is unavailable. The optional composer is outside the release. Its history can be checked separately with `check-upstream.py --include-hwc` using an integration tree that contains the V500 composer at `external/drm_hwcomposer`.
+Run the regression checks in that checkout before submitting the merge. From the manifest repository, the following command checks the effective V500 manifest, runs the native framework tests and verifies the regular fork histories. The optional `--composer` argument also runs host tests from a separate composer worktree. It leaves the regular checkout on the AOSP composer.
 
 ```sh
 python3 -B release/test-v500.py --android-top "$V500_TOP" --stock-manifest "$STOCK_XML" --composer "$COMPOSER"
+```
+
+For a separate [H92 test checkout](../README.md#optional-h92-composer-experiment), set `V500_TEST_TOP` to its root. The explicit `--include-hwc` option checks both manifest files together, runs the tests in the selected composer and includes its history in the comparison. The normal release checks reject this configuration.
+
+```sh
+python3 -B release/test-v500.py --android-top "$V500_TEST_TOP" --stock-manifest "$STOCK_XML" --include-hwc
 ```
 
 For the release build keep the regular AOSP composer and run the normal V500 build and device checks. Confirm the full ARM build, cold boot, recovery, video timing and buffer release on the target hardware. Record outstanding results and verify the original partitions when returning test hardware.

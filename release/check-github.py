@@ -79,7 +79,7 @@ def main():
             if r["missing"]:
                 paths = r["shared_paths"]
                 print("  shared paths", "unknown" if paths is None else len(paths), r["url"])
-    if any("error" in r for r in results) or len(results) != 9:
+    if any("error" in r for r in results) or len(results) != 10:
         return 2
     return int(any(r["missing"] for r in results))
 

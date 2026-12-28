@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Exercise the hosted comparison logic without accessing the network."""
 import importlib.util
+import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('github', Path(__file__).with_name('check-github.py'))
 github = importlib.util.module_from_spec(spec)
@@ -39,6 +41,20 @@ class ComparisonTest(unittest.TestCase):
         self.branch["base_commit"]["sha"] = "not-a-commit"
         with self.assertRaises(ValueError):
             github.preview(self.row, self.read)
+
+    def test_release_inventory(self):
+        rows = json.loads((github.HERE / "upstream.json").read_text(encoding="utf-8"))
+        self.row, = (r for r in rows if r["path"] == "frameworks/av")
+        self.assertEqual(self.row["fork"], "android_frameworks_av")
+        self.assertEqual(github.preview(self.row, self.read)["missing"], 1)
+        with patch.object(github, "preview", return_value={"missing": 0}) as preview, \
+                patch("sys.argv", ["check-github.py", "--json"]), patch("builtins.print"):
+            self.assertEqual(github.main(), 0)
+        calls = [call.args[0]["path"] for call in preview.call_args_list]
+        self.assertEqual(len(calls), 10)
+        self.assertIn("frameworks/av", calls)
+        self.assertNotIn("external/drm_hwcomposer", calls)
+        self.assertNotIn("external/v4l2_codec2", calls)
 
 
 if __name__ == '__main__':
